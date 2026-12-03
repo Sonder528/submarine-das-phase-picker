@@ -8,10 +8,10 @@ Held-out test benchmark across 114 Cook Inlet recordings (72 earthquakes, 53,585
     paired 95% earthquake-bootstrap CI ([+0.65, +3.32] pp, capped error bar) from the leave-one-out
     sensitivity range ([+1.40, +2.26] pp, neutral grey band).
 """
-import argparse
 import csv
 import json
 from collections import defaultdict
+import argparse
 from pathlib import Path
 import numpy as np
 import matplotlib
@@ -166,17 +166,19 @@ def main():
                              fc="none", ec=C_GREY, lw=0.6, ls=":", zorder=6))
 
     # Clean zoomed inset positioned with wide white clearance from the red scratch arrow
-    ax_in = fig.add_axes([0.098, 0.445, 0.176, 0.280])
+    ax_in = fig.add_axes([0.098, 0.438, 0.184, 0.292])
     ax_in.set_facecolor("white")
     ax_in.grid(True, color=C_GRID, lw=0.4, ls="--", zorder=0)
 
-    inset_specs = [
-        ("adapted",     "Adapted",     C_INK,  -0.78, -0.06, "right"),
-        ("standard_tf", "Transformer", C_INK,  +0.02, -0.84, "center"),
-        ("same_time",   "Same-time",   C_GREY, +0.34, +0.58, "left"),
-        ("aligned",     "Aligned E2\n" + r"(43.6 $\rightarrow$ 42.2%)", C_BLUE, -0.30, +1.76, "center"),
+    # Plot all four adapted-family trajectories (adapted and standard_tf are virtually coincident:
+    # 92.152 vs 92.156 F1 and 40.310 vs 40.317 weak P recall, so they share one clear annotation).
+    inset_draw = [
+        ("adapted",     C_INK),
+        ("standard_tf", C_INK),
+        ("same_time",   C_GREY),
+        ("aligned",     C_BLUE),
     ]
-    for key, lbl, col, dx, dy, ha in inset_specs:
+    for key, col in inset_draw:
         x0 = metrics[(key, "local")]["labelled_F1"]
         y0 = metrics[(key, "local")]["weak_P_R10"]
         x1 = metrics[(key, "interval")]["labelled_F1"]
@@ -190,17 +192,36 @@ def main():
         ))
         ax_in.scatter([x0], [y0], s=20, marker="o", fc="white", ec=col, lw=0.95, zorder=5)
         ax_in.scatter([x1], [y1], s=32 if is_ours else 22, marker="D", fc=col, ec="white", lw=0.45, zorder=6)
-        ax_in.annotate(
-            lbl, xy=(x1, y1), xytext=(x1 + dx, y1 + dy),
-            fontsize=5.6, fontweight="bold" if is_ours else "normal",
-            color=col, ha=ha, va="center", linespacing=1.08,
-            bbox=dict(boxstyle="square,pad=0.04", fc="white", ec="none", alpha=0.90),
-            arrowprops=dict(arrowstyle="-", color=col, lw=0.45) if key in ("adapted", "standard_tf", "same_time") else None,
-            zorder=8
-        )
 
-    ax_in.set_xlim(90.35, 93.65)
-    ax_in.set_ylim(39.10, 44.95)
+    # Non-overlapping labels in open whitespace of the inset
+    x_al, y_al = metrics[("aligned", "interval")]["labelled_F1"], metrics[("aligned", "interval")]["weak_P_R10"]
+    ax_in.annotate(
+        "Aligned E2\n" + r"(43.6 $\rightarrow$ 42.2%)",
+        xy=(x_al, y_al), xytext=(92.88, 44.42),
+        fontsize=5.5, fontweight="bold", color=C_BLUE,
+        ha="center", va="center", linespacing=1.08, zorder=8
+    )
+
+    x_st, y_st = metrics[("same_time", "interval")]["labelled_F1"], metrics[("same_time", "interval")]["weak_P_R10"]
+    ax_in.annotate(
+        "Same-time",
+        xy=(x_st, y_st), xytext=(92.72, 41.15),
+        fontsize=5.5, color=C_GREY, ha="left", va="center",
+        arrowprops=dict(arrowstyle="-", color=C_GREY, lw=0.45, shrinkA=1, shrinkB=3.5),
+        zorder=8
+    )
+
+    x_ad, y_ad = metrics[("adapted", "interval")]["labelled_F1"], metrics[("adapted", "interval")]["weak_P_R10"]
+    ax_in.annotate(
+        "Adapted & Transformer\n(coincident)",
+        xy=(x_ad, y_ad), xytext=(92.15, 39.42),
+        fontsize=5.3, color=C_INK, ha="center", va="center", linespacing=1.08,
+        arrowprops=dict(arrowstyle="-", color=C_INK, lw=0.45, shrinkA=1, shrinkB=3.8),
+        zorder=8
+    )
+
+    ax_in.set_xlim(90.35, 93.95)
+    ax_in.set_ylim(38.75, 45.35)
     ax_in.set_xticks([90.5, 91.5, 92.5, 93.5])
     ax_in.set_yticks([40, 42, 44])
     ax_in.tick_params(labelsize=5.5, length=2.2, pad=1.5)

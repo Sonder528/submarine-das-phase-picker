@@ -12,8 +12,8 @@
 (c) Measured 100 Hz S-wave probability curve on channel 3 (separate fit, rec. 11707188)
     showing trough 0.555 > 0.30 merging two local maxima (21.86, 21.99 s) into one pick.
 """
-import argparse
 import json
+import argparse
 from pathlib import Path
 import numpy as np
 import matplotlib
@@ -330,8 +330,9 @@ def draw_panel_b(fig):
             lw=lw_w, color=col, shrinkA=0, shrinkB=0,
             connectionstyle="arc3,rad=0.0", zorder=4
         ))
-        y_lbl = yc + (0.017 if i in (0, 1, 2) else (0.029 if i == 3 else -0.018))
-        ax_m.text(0.025, y_lbl, f"{w_learn[i]:.3f}", fontsize=5.5,
+        x_lbl = 0.068 if i == 3 else 0.025
+        y_lbl = yc + (0.017 if i in (0, 1, 2) else (-0.014 if i == 3 else -0.018))
+        ax_m.text(x_lbl, y_lbl, f"{w_learn[i]:.3f}", fontsize=5.5,
                   fontweight="bold" if w_learn[i] > 0.25 else "normal",
                   color=col, ha="left", va="center",
                   bbox=dict(boxstyle="square,pad=0.04", fc="white", ec="none", alpha=0.92), zorder=6)
@@ -419,8 +420,8 @@ def draw_panel_c(ax):
                 xytext=(22.28, 0.64), fontsize=6.3, color=C_BLUE, ha="center", va="bottom",
                 arrowprops=dict(arrowstyle="-|>", color=C_BLUE, lw=0.68, shrinkA=0, shrinkB=2))
     ax.annotate(f"Trough {p_tr:.3f} > 0.30", xy=(t_tr, p_tr - 0.012),
-                xytext=(21.92, 0.425), fontsize=5.9, color=C_INK, ha="center", va="top",
-                bbox=dict(boxstyle="square,pad=0.12", fc=C_TOL, ec="none", alpha=0.98),
+                xytext=(21.97, 0.398), fontsize=5.8, color=C_INK, ha="center", va="top",
+                bbox=dict(boxstyle="square,pad=0.10", fc=C_TOL, ec="none", alpha=0.98),
                 arrowprops=dict(arrowstyle="-|>", color=C_INK, lw=0.55, shrinkA=0, shrinkB=2), zorder=7)
 
     ax.text(22.49, 0.318, r"$p = 0.30$", fontsize=6.2, color=C_RED, ha="right", va="bottom",
