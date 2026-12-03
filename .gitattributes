@@ -1,0 +1,4 @@
+*.csv -text whitespace=cr-at-eol
+*.npz binary
+picker/backbone/LICENSE -text -whitespace
+licenses/*.txt -text -whitespace

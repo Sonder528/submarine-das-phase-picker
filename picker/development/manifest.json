@@ -1,0 +1,35 @@
+[
+  {
+    "file": "development/fit_20261107.pt",
+    "fit": 20261107,
+    "state_sha256": "efcb34f2dd80e7dc4c7b12306b77189ddc329cb63503ecdb40b1038f91c7f128",
+    "original_checkpoint_sha256": [
+      "a35779e472cb235608ccaa1c4474b278d04734aa99eb5cfa91446f0f597c7fd2",
+      "ab4847abfa989c12afdbef8569515b7c5b0246c581254d438d8d949fed643095"
+    ],
+    "frozen_backbone_tensors_compared": 111,
+    "aligned_state_entries": 122
+  },
+  {
+    "file": "development/fit_20261108.pt",
+    "fit": 20261108,
+    "state_sha256": "0b669c466a0bf5c4e8126e5f46357b45a7631a42dad473f7c218bb3871cad9ee",
+    "original_checkpoint_sha256": [
+      "33ad95b33b5a6b411f5367fa8b3d754ecd0beb7fddac443ffab7d95266aa65b6",
+      "f5fae3430823730776bce1cf4a382c4bbfd042a75fbda8737ad973f988e5290e"
+    ],
+    "frozen_backbone_tensors_compared": 111,
+    "aligned_state_entries": 122
+  },
+  {
+    "file": "development/fit_20261109.pt",
+    "fit": 20261109,
+    "state_sha256": "56963ebbd4c388f0e5403ec43219de5c0ca5cd5d8f1fcf1579f2ddd05b21c0c5",
+    "original_checkpoint_sha256": [
+      "058161e8c64396f0d7b66db1d6e6a60cb60a57f927fcb49cd95d13700e5b0a29",
+      "b28cd6c07a3f5b1af1d251f641adad940bc79642fe217b76e106e7a57a2bf308"
+    ],
+    "frozen_backbone_tensors_compared": 111,
+    "aligned_state_entries": 122
+  }
+]

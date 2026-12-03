@@ -1,0 +1,30 @@
+The fitted-state release contains the test-benchmark aligned fit and its adapted backbone used in Table 1 (archived under the key "historical"), and the three paired validation fits used in Table 2 (archived under "development"). Each aligned state dictionary includes the matching frozen backbone. The backbone was adapted for 1,000 updates and held fixed for 1,500 alignment-layer updates. Table 1 uses interval peaks for every encoder, and Table S5 compares local maxima and interval peaks on the same probability outputs. All readouts use a strict threshold of 0.30 (IEEE-754 float32 comparison). Interval peaks bridge gaps of up to ten inactive samples and retain the earliest original maximum on a tie. The evaluation directory lists checkpoint and tensor digests for all 14 fits in the test benchmark. The picker/aligned_state.pt file is the test-benchmark aligned fit.
+
+Requirements: Python 3.10 or later and PyTorch >= 2.1 (verified with 2.5.1). From the repository root (or from picker/):
+
+    from picker.model import load_picker
+    adapted = load_picker(aligned=False)
+    aligned = load_picker(aligned=True)
+
+For the three paired validation fits, pass weights="picker/development/fit_20261107.pt" (or fit_20261108.pt / fit_20261109.pt) to load_picker. With aligned=False this loads the original backbone for that exact fit. Each of the 111 tensors in each stripped backbone was compared for exact equality with the original 1,000-update checkpoint before export. picker/development/manifest.json records file and checkpoint SHA-256 digests. The test-benchmark file has its own fit and does not take part in the validation averages.
+
+The whole-record entry accepts the original HDF5 file and key under /records, and writes native, uncapped P/S candidates for both readouts as structured arrays in one NPZ. Phase values 1 and 2 mean P and S, channel and sample indices are zero-based, and scores are original probabilities. The archived classifier uses 512-sample output blocks with a two-cell halo and full input context. This portable entry applies the upstream temporal moving normalization to the whole array and may use more memory than the original channel-streamed normalization. Complete 12,000-sample recordings can require several GB of RAM on CPU or GPU. For short excerpts, time is padded to at least 2,048 samples to accommodate the upstream moving normalization. Cropping changes input context. All study scores used the complete 12,000-sample recordings. The driver and both selection rules are supplied for reuse. The archived per-record counts in evaluation/data/ are the source of the reported numbers.
+
+    python picker/pick_record.py RECORDS.h5 RECORD_KEY output.npz --weights picker/development/fit_20261107.pt --encoder aligned --device cuda
+
+Input is a dictionary containing a "data" tensor shaped (batch, 1, time, channels). Apply softmax on the class axis of "phase" logits in the order background, P, S. Whole-record inference demeans each channel in time and subtracts the channel median at each sample. Single-crop outputs can differ near crop boundaries. The original 1,024-sample and 1,024-channel grid controls compatible crop sizes. For a single P or S probability series at 100 Hz, run the interval rule separately for each native channel:
+
+    from picker.readout import interval_peaks
+    sample_indices = interval_peaks(channel_phase_probability)
+    peak_scores = channel_phase_probability[sample_indices]
+
+The evaluation directory contains the per-record test replay checks, the measured probability series illustrated in Fig. 2c, the paired three-fit validation results, and the scripts for independently reproducing the feature reads in Fig. 2b from the fitted weights on one training-side crop. Running the portable whole-record driver additionally requires NumPy and h5py.
+
+Upstream PhaseNet-DAS: Zhu et al. (2023), https://doi.org/10.1038/s41467-023-43355-3
+EQNet backbone, commit 7dd24edd275b914115c0c6bdf2c329517f61efc8. See picker/backbone/LICENSE for the upstream licence and citation conditions. Starting model weights: https://github.com/AI4EPS/models/releases/tag/PhaseNet-DAS-v1
+
+Matched-capacity architectural controls
+deformable_control.py is the archived implementation of the local two-dimensional control used in Table S3 and Fig. 4b. Its offset predictor gives separate time offset, spatial offset and score bias outputs for each of five locations and four heads. The centre can move and is sampled with border padding. For the same-time control, the trained attention score bias is retained and the displacement is multiplied by zero before keys and values are read. Both matched controls have 9,961 trainable parameters (10,681,027 -> 10,690,988 total parameters, +0.093%). The downloadable weights cover the backbone and aligned fits in the main comparison. The control counts for reproducing the sampling comparison are in evaluation/data/.
+
+Fitting protocol
+Study fits use an earthquake-level partition of 414 training recordings (268 earthquakes), 72 validation recordings (44 earthquakes), and 114 test recordings (72 earthquakes). Training samples a labelled phase on a recording drawn within an earthquake, applies channel reversal, and uses Gaussian phase targets (25-sample standard deviation, values below 0.1 truncated). Loss is binary cross entropy over the labelled channels of each available phase. AdamW adapts the backbone for 1,000 updates at 3e-5. The E2 layer then trains with the backbone frozen for 1,500 updates at 3e-4. Both stages accumulate four microbatches per update and use weight decay of 1e-4, gradient-norm clipping at 1 and fixed batch-normalization running statistics. Whole-record evaluation uses the released split and frozen operating point (strict threshold 0.30, 10-sample bridge).

@@ -1,0 +1,26 @@
+{
+  "aligned_state.pt": {
+    "path": "picker/aligned_state.pt",
+    "bytes": 42817342,
+    "sha256": "f375293669d3194a4925a3267de888aa9259c7941732948b4ede50bf81772070",
+    "original_checkpoint_sha256": "c8cc31dc71c9ffdfe50fa71097186362532b9b510a44fe7cb6eb67bde6c736a2"
+  },
+  "fit_20261107.pt": {
+    "path": "picker/development/fit_20261107.pt",
+    "bytes": 42817342,
+    "sha256": "efcb34f2dd80e7dc4c7b12306b77189ddc329cb63503ecdb40b1038f91c7f128",
+    "original_checkpoint_sha256": "ab4847abfa989c12afdbef8569515b7c5b0246c581254d438d8d949fed643095"
+  },
+  "fit_20261108.pt": {
+    "path": "picker/development/fit_20261108.pt",
+    "bytes": 42817342,
+    "sha256": "0b669c466a0bf5c4e8126e5f46357b45a7631a42dad473f7c218bb3871cad9ee",
+    "original_checkpoint_sha256": "f5fae3430823730776bce1cf4a382c4bbfd042a75fbda8737ad973f988e5290e"
+  },
+  "fit_20261109.pt": {
+    "path": "picker/development/fit_20261109.pt",
+    "bytes": 42817342,
+    "sha256": "56963ebbd4c388f0e5403ec43219de5c0ca5cd5d8f1fcf1579f2ddd05b21c0c5",
+    "original_checkpoint_sha256": "b28cd6c07a3f5b1af1d251f641adad940bc79642fe217b76e106e7a57a2bf308"
+  }
+}

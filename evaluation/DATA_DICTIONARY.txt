@@ -1,0 +1,106 @@
+Data Dictionary and Figure Provenance
+=====================================
+
+1. Tabular Evaluation Archives (evaluation/data/)
+-------------------------------------------------
+- recordings.csv:
+  Identifies chunk, earthquake source, cable (KKFLS or TERRA), recording ID,
+  sampling grid (100 Hz), P/S reference coverage, and partition (train: 414,
+  development/validation: 72, test/historical: 114) for all 600 MLSubDAS
+  recordings. All recordings of an earthquake stay in one partition.
+
+- shared_readout_counts.csv / shared_readout_metrics.csv / shared_readout_summary.json:
+  Per-record counts (114 test records x 14 fitted models x 2 readout rules =
+  3,192 rows), pooled aggregates, and paired earthquake-bootstrap 95% intervals
+  for the eight encoder configurations in Main Table 1, Fig. 3, and Tables S5/S7.
+  Relative unmatched-count drops are averaged across fit-level ratios; F1 and
+  recall rates are pooled within each fit before averaging across fits.
+  shared_readout_fits.csv and shared_readout_replay.csv document checkpoint
+  fingerprints, training steps, and replay receipts.
+
+- historical_record_counts.csv / historical_paired_results.json / historical_summary.csv:
+  Fixed-aligned local-maxima vs interval-peak paired evaluation on the 114 test
+  recordings (Table S4 and fixed-probability decomposition: 90,497 = 82,033
+  unlabelled-channel + 8,221 labelled-channel unmatched + 243 broad matches).
+
+- development_record_counts.csv / factorial_development.json / source_readout_counts.csv:
+  Per-record counts (72 validation records x 4 factorial arms x 3 paired fits),
+  source-bootstrap contrasts, and per-earthquake unmatched-report reductions
+  for Main Table 2, Fig. 4a, Fig. 4c, and Tables S1, S2, and S6.
+
+- development_means.csv / sampling_control_counts.csv / sampling_intervals.json:
+  Archived validation means, per-record weak-phase integer counts, and paired
+  earthquake-bootstrap 95% intervals for the equal-capacity same-time attention
+  control and bounded 2D deformable offset control (Fig. 4b and Table S3).
+
+2. Measured Figure Data Archives (evaluation/data/)
+---------------------------------------------------
+- Figure 1 (test_weakP_11731031.npz):
+  Real weak P test recording 11731031 on KKFLS (600 archived channels,
+  channels 3000 to 3599, 28.71 to 34.44 km). Contains display-filtered (3 to
+  12 Hz bandpass) DAS wavefield, adapted-backbone and aligned-E2 P probability
+  grids, released P reference times, and all 600 archived interval picks
+  (bb_picks_zoom, al_picks_zoom) used for both the gather overlays and the
+  full-range residual density in Fig. 1d (155/600 vs 286/600 within +-0.1 s,
+  strictly compared in native 100 Hz samples <= 10.0).
+
+- Figure 2 (five_column_example.npz, feature_readout.npz, Fig2_sample_times.json,
+            episode_example.json, feature_query.npz):
+  * Panel (a): Architecture schematic with exact stage widths (E1-E5: 16 to
+    256; D4-D1 upsampled/concatenated widths 128/256, 64/128, 32/64, 16/32),
+    explicit D2 'Concat' junction, and parameter totals (10,681,027 to
+    10,690,988; +9,961).
+  * Panel (b): Unfolded five measured Head-1 value traces for training
+    recording 11707188 around fixed query (8.80 s, channel 3805, v=0.113),
+    showing learned read times (3677: 9.68 s, 3741: 9.90 s, 3805: 8.80 s
+    fixed, 3869: 9.33 s, 3933: 8.72 s), measured attention weights (0.348,
+    0.265, 0.049, 0.214, 0.124), weighted merge (0.195 simultaneous to 0.244
+    aligned; net update +0.131), and outgoing E2' branches to E3 and D2.
+  * Panel (c): Measured 100 Hz S-wave probability curve on channel 3 from a
+    separate fit on recording 11707188 (active interval 21.60 to 22.32 s,
+    two local maxima at 21.86 s and 21.99 s, trough 0.555 > 0.30).
+
+- Figure 3 (shared_readout_counts.csv, shared_readout_summary.json):
+  * Panel (a): Local-maxima to interval-peak trajectories across all eight
+    encoder configurations on the 114 test recordings, with top-right zoom
+    for the adapted family and exact within-fit unmatched reductions.
+  * Panel (b): Per-earthquake strict weak P recall deltas for the 14 weak-P
+    test earthquakes, leave-one-earthquake-out sensitivity band (+1.40 to
+    +2.26 pp), and dedicated pooled 95% bootstrap interval (+0.65 to +3.32 pp).
+
+- Figure 4 (factorial_development.json, development_means.csv,
+            sampling_intervals.json, shared_readout_summary.json,
+            source_readout_counts.csv):
+  * Panel (a): 2x2 validation ablation across 3 paired fits (faint lines) and
+    3-fit means (bold symbols), plotting weak P+S recall at +-0.1 s against
+    labelled-channel unmatched reports (inverted x-axis).
+  * Panel (b): Faceted paired gains (95% CI): top facet shows test weak P
+    under interval peaks (14 earthquakes); bottom facet shows validation weak
+    P+S under local maxima (23 earthquakes) including the bounded 2D control.
+  * Panel (c): Cumulative share of validation unmatched-report reduction across
+    44 earthquakes (Rank 1: 14,610/29,047 = 50.3%; 29 reduced; 15 unchanged;
+    other 43 combined: -21.65%).
+
+- Figure 5 (development_event.npz):
+  Real weak S validation recording 11710846 on KKFLS displaying all 83 S
+  reference arrivals across a broken distance axis (82 labelled channels in
+  the left window spanning 33.37 to 34.16 km, channels 3487-3547 and
+  3549-3569 omitting unlabelled channel 3548, plus isolated channel 3794 at
+  36.31 km marked by a red dot). Both models match 83/83 within +-0.5 s;
+  within +-0.1 s strict matches drop from 83/83 (82+1) to 12/83 (11+1), with
+  medians +0.070 s vs +0.135 s (+0.065 s difference).
+
+3. Code and Licences
+--------------------
+- picker/: Model implementation (model.py), interval readout (readout.py),
+  deformable control (deformable_control.py), inference entry point
+  (pick_record.py), downloadable fitted checkpoints (aligned_state.pt,
+  development/ via fetch_weights.py), and upstream PhaseNet-DAS backbone
+  (backbone/, EQNet academic non-commercial licence; see THIRD_PARTY.md).
+- evaluation/arrival_metrics.py: One-to-one arrival matching and record
+  accounting using strict IEEE-754 float32 score > cutoff matching
+  picker/readout.py.
+- scripts/: Reproducible plotting scripts for Figs. 1 to 5.
+- Authors' original code: MIT License (LICENSE).
+- MLSubDAS dataset (Xiao et al., 2026): CC BY 4.0
+  (https://doi.org/10.1093/gji/ggag061).

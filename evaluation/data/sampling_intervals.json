@@ -1,0 +1,17 @@
+{
+  "units": "fraction; aligned minus named control for weak P + S recall within 0.1 s",
+  "paired_earthquake_resamples": 10000,
+  "seeds": [
+    20261107,
+    20261108,
+    20261109
+  ],
+  "aligned_minus_same_time": [
+    -0.003670894398505599,
+    0.016980596462519232
+  ],
+  "aligned_minus_two_dimensional": [
+    -0.001772910444576495,
+    0.00575370313999136
+  ]
+}
