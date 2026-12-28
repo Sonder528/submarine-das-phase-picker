@@ -1,0 +1,6 @@
+# Tested in CPython 3.12 on macOS. These versions reproduce the plotted data.
+numpy==2.3.5
+scipy==1.18.1
+matplotlib==3.11.2
+pillow==13.0.0
+fonttools==4.69.1

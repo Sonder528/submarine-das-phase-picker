@@ -1,4 +1,4 @@
-"""Apply interval peaks to the measured training-side example from Figure 2c."""
+"""Apply interval peaks to the measured training-side example from Figure S2a."""
 import json
 from pathlib import Path
 

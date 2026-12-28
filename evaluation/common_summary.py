@@ -3,11 +3,11 @@ import csv,json
 from pathlib import Path
 import numpy as np
 
-MODELS=("deepsub_scratch","deepsub_imagenet","scratch","pretrained","standard_tf","adapted","same_time","aligned")
+MODELS=("deepsub_scratch","deepsub_imagenet","scratch","pretrained","adapted","standard_tf","same_time","aligned")
 READOUTS=("local","interval")
 FIELDS=("all_hit10","all_n","weak_P_hit10","weak_P_n","weak_S_hit10","weak_S_n","all_hit50","full_unmatched","annotated_unmatched","weak_P_hit50","weak_S_hit50")
-LABELS=dict(deepsub_scratch="DeepSubDAS, from scratch",deepsub_imagenet="DeepSubDAS, ImageNet",scratch="PhaseNet-DAS, from scratch",
-            pretrained="Published backbone",standard_tf="Standard Transformer",adapted="Adapted backbone",same_time="Same-time attention",aligned="Full model (time alignment)")
+LABELS=dict(deepsub_scratch="DeepSubDAS, scratch",deepsub_imagenet="DeepSubDAS, ImageNet",scratch="PhaseNet-DAS, scratch",
+            pretrained="PhaseNet-DAS, released",standard_tf="Two-layer Transformer",adapted="Adapted backbone",same_time="Same-time attention",aligned="Complete picker (aligned E2)")
 def pooled(c):
     f=dict(zip(FIELDS,np.moveaxis(c,-1,0)))
     ratios={}
@@ -56,7 +56,13 @@ def summarize(rows,roster):
             delta=result['aligned']['interval'][k]-result[m]['interval'][k]
             dist=draw['aligned'][k][1]-draw[m][k][1]
             focal[m][k]=[delta,*interval(dist)]
-    return dict(recordings=114,earthquakes=72,fields=list(FIELDS),readout_order=list(READOUTS),models=result,
+    # Contrast both changes together with the baseline using local maxima.
+    combined = {}
+    for k, value in result["aligned"]["interval"].items():
+        change = value - result["adapted"]["local"][k]
+        dist = draw["aligned"][k][1] - draw["adapted"][k][0]
+        combined[k] = [change, *interval(dist)]
+    return dict(complete_minus_adapted_local=combined, recordings=114,earthquakes=72,fields=list(FIELDS),readout_order=list(READOUTS),models=result,
                 full_minus_comparator_under_interval=focal,bootstrap=dict(unit="earthquake",draws=10000,seed=20261127,
                 estimand="difference of pooled within-fit metrics averaged over the available fits; conditional on fitted weights"))
 def load_rows(path):

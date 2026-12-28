@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Programmatically verify every reported number in Main Tables 1-2, Supplement S8, and Figs 1/3/4/5
+"""Verify Main Tables 1-3, Supplement S8, and Figs 1/4/5
 directly from raw per-record integer counts and measured figure archives."""
 import csv
+import sys
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -9,6 +10,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "evaluation" / "data"
+sys.path.insert(0, str(ROOT / "scripts"))
 
 
 def assert_close(name, got, expected, tol=0.015):
@@ -16,7 +18,7 @@ def assert_close(name, got, expected, tol=0.015):
         raise AssertionError(f"Mismatch for {name}: got {got:.6f}, expected {expected:.6f} (tol {tol})")
 
 
-def verify_main_table1_and_fig3():
+def verify_main_table1_and_fig4():
     """Verify every cell of Main Table 1, within-fit unmatched drops, and the 90,497 breakdown."""
     by_mf = defaultdict(lambda: defaultdict(int))
     with (DATA / "shared_readout_counts.csv").open() as f:
@@ -117,8 +119,8 @@ def verify_main_table1_and_fig3():
     print("  [OK] Main Table 1 (all 8x6 cells), within-fit unmatched drops (incl. 76.40%), and 90,497 decomposition")
 
 
-def verify_main_table2_and_fig4():
-    """Verify every cell of Main Table 2 and Fig. 4c directly from development_record_counts.csv."""
+def verify_main_table2_and_counts():
+    """Verify every cell of Main Table 2 and the unmatched-pick counts directly from development_record_counts.csv."""
     by_ms = defaultdict(lambda: defaultdict(int))
     by_src_seed = defaultdict(lambda: defaultdict(int))
     with (DATA / "development_record_counts.csv").open() as f:
@@ -161,7 +163,7 @@ def verify_main_table2_and_fig4():
     assert_close("T2 Both On vs Both Off unmatched drop", drop_both, 32.69)
     assert_close("T2 Aligned interval unmatched drop", drop_al, 30.76)
 
-    # Verify Fig. 4c event-level cumulative reduction & other-43 average
+    # Verify the unmatched-pick counts event-level cumulative reduction & other-43 average
     sources = sorted({k[0] for k in by_src_seed})
     assert len(sources) == 44
     deltas = {src: sum(by_src_seed[(src, s)]["ALIGNED"] - by_src_seed[(src, s)]["EPISODE_APEX"]
@@ -180,7 +182,7 @@ def verify_main_table2_and_fig4():
         e_sum = sum(by_src_seed[(src, s)]["EPISODE_APEX"] for src in sources if src != top_s)
         other_drops.append(100.0 * (1.0 - e_sum / a_sum))
     assert_close("Other 43 reduction", float(np.mean(other_drops)), 21.65)
-    print("  [OK] Main Table 2 (all 4x6 cells) and Fig. 4c (14,610/29,047 = 50.30%, other 43 = -21.65%)")
+    print("  [OK] Main Table 2 (all 4x6 cells) and the unmatched-pick counts (14,610/29,047 = 50.30%, other 43 = -21.65%)")
 
 
 def verify_splits_and_figures1_5():
@@ -205,7 +207,7 @@ def verify_splits_and_figures1_5():
     assert (part_s["train"], part_s["dev"], part_s["test"]) == (367, 68, 101)
 
     # Fig 1 exact 600-channel check in native samples (columns are [channel, sample])
-    f1 = np.load(DATA / "test_weakP_11731031.npz", allow_pickle=True)
+    f1 = np.load(DATA / "test_weakP_11731031.npz", allow_pickle=False)
     meta1 = json.loads(str(f1["metadata"]))
     ch0, ch1 = meta1["zoom_bounds"][2], meta1["zoom_bounds"][3]
     p_ref = f1["P_ref"][ch0:ch1].astype(np.float64)
@@ -216,35 +218,59 @@ def verify_splits_and_figures1_5():
     assert_close("Fig1 med_bb", float(np.median((bb - p_ref) / 100.0)), 0.120, tol=0.002)
     assert_close("Fig1 med_al", float(np.median((al - p_ref) / 100.0)), 0.095, tol=0.002)
 
-    # Fig 5 exact 83-reference check (82 contiguous + isolated ch. 3794; picks are [channel, sample])
-    f5 = np.load(DATA / "development_event.npz", allow_pickle=True)
-    meta5 = json.loads(str(f5["metadata"]))
-    s_ref = f5["S"].astype(np.float64)
-    c0, c1 = int(f5["bounds"][2]), int(f5["bounds"][3])
-    sr = float(meta5["sampling_rate_hz"])
-    valid_chs = [ch for ch in range(c0, c1) if np.isfinite(s_ref[ch])]
-    assert len(valid_chs) == 83 and valid_chs[-1] == 3794
+    from check_fig5 import load_case, event_data
+    from table3 import paired_changes
+    load_case()
+    for phase,counts in [('P',(12,0,2)),('S',(17,3,14))]:
+        d=np.array([a-b for b,a,n in event_data(phase).values()])
+        assert (sum(d>0),sum(d==0),sum(d<0))==counts
+    expected=[[-.11,-.43,6.37,1.94],[-.07,-.31,7.28,2.30],
+              [.52,.35,1.20,.69],[.53,.36,1.24,.71],
+              [.25,.02,3.42,1.23],[.27,.07,3.83,1.39]]
+    np.testing.assert_allclose([v[2:] for v in paired_changes()],expected,atol=.005)
+    print("  [OK] Table 3 (6 x 4), Table S8 splits, Figs. 1, 4 and 5 (11732373, both cables)")
 
-    def match_res(picks_arr):
-        ch_col, samp_col = picks_arr[:, 0].astype(int), picks_arr[:, 1].astype(np.float64)
-        ok = np.isfinite(s_ref[ch_col])
-        return (samp_col[ok] - s_ref[ch_col[ok]]) / sr
-
-    rb = match_res(f5["backbone"])
-    ra = match_res(f5["alignment"])
-    assert len(rb) == 83 and len(ra) == 83
-    assert int(np.sum(np.abs(rb) <= 0.10 + 1e-9)) == 83
-    assert int(np.sum(np.abs(ra) <= 0.10 + 1e-9)) == 12
-    assert_close("Fig5 med_bb", float(np.median(rb)), 0.070, tol=0.002)
-    assert_close("Fig5 med_al", float(np.median(ra)), 0.135, tol=0.002)
-    print("  [OK] Table S8 splits (414/72/114), Fig. 1 (155->286/600), and Fig. 5 (83->12/83)")
+def verify_interval_rules():
+    """Recalculate all candidate readouts in Supplement Table S10."""
+    models = defaultdict(dict)
+    with (DATA / "interval_rule_counts.csv").open(newline="") as file:
+        for r in csv.DictReader(file):
+            hit, n, matched, total, unmatched = (
+                int(r[k]) for k in ("weak_hit","weak_gt","tp50","gt","known_unmatched")
+            )
+            assert n == 32837 and total == 304579
+            models[r["rule"]][int(r["fit"])] = [
+                100 * hit / n, 200 * matched / (matched + total + unmatched), unmatched
+            ]
+    assert all(sorted(fits) == [1,2,3] for fits in models.values())
+    rates = {key: np.array([v[k] for k in sorted(v)]) for key,v in models.items()}
+    baseline = rates["ALIGNED"]
+    expected = {
+        "ALIGNED": (49.62,0,92.32,0,31179,0),
+        "EPISODE_APEX": (49.58,-.04,93.75,1.43,21497,30.76),
+        "CHANGE_BOUNDARY": (47.05,-2.57,93.85,1.53,21176,31.79),
+        "LOCAL_BOUNDARY": (47.56,-2.07,93.86,1.55,21138,31.89)
+    }
+    results = {}
+    for rule,values in expected.items():
+        a = rates[rule]
+        recall, f1, count = a.mean(axis=0)
+        delta = (a - baseline).mean(axis=0)
+        drop = 100 * (1 - a[:,2] / baseline[:,2]).mean()
+        actual = [round(recall,2), round(delta[0],2), round(f1,2),
+                  round(delta[1],2), round(count), round(drop,2)]
+        assert tuple(actual) == values, (rule, actual, values)
+        results[rule] = actual
+    print("  [OK] Table S10: four readouts on 72 validation recordings, three paired fits")
+    return results
 
 
 def main():
     print("Verifying manuscript tables and figures directly from archived per-record counts...")
-    verify_main_table1_and_fig3()
-    verify_main_table2_and_fig4()
+    verify_main_table1_and_fig4()
+    verify_main_table2_and_counts()
     verify_splits_and_figures1_5()
+    verify_interval_rules()
     print("PASS: Every verified table cell, contrast, split count, and figure statistic matches.")
 
 

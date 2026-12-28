@@ -2,3 +2,5 @@
 *.npz binary
 picker/backbone/LICENSE -text -whitespace
 licenses/*.txt -text -whitespace
+*.json text eol=lf
+*.py text eol=lf

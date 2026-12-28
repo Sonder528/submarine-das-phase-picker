@@ -1,0 +1,4 @@
+# Additional packages for CPU inference, tested on Apple silicon with Python 3.12.
+-r requirements_plots.txt
+h5py==3.16.0
+torch==2.16.0

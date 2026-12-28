@@ -7,3 +7,10 @@ build/
 .DS_Store
 .pytest_cache/
 .ipynb_checkpoints/
+
+# Regenerated figures, tables and plotting inputs
+/figures/
+/figures_zh/
+/plot_values/
+/proofs/
+/unet/

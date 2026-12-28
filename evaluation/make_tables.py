@@ -2,6 +2,7 @@
 import argparse
 import csv
 import json
+import re
 from pathlib import Path
 from collections import defaultdict
 
@@ -22,12 +23,17 @@ def rows(name):
 def fmt(key,value):
     return f"{value:,.0f}" if key == U else f"{100*value:.2f}"
 
+def typeset(text):
+    """Use the manuscript's thin space for groups in five- and six-digit counts."""
+    return re.sub(r"(\d{2,3}),(\d{3})\b", r"\1\\,\2", text)
+
+
 def table(path, columns, header, values):
     parts = [r"\begin{tabular}{" + columns + "}", r"\toprule",
              " & ".join(header) + END, r"\midrule"]
     for row in values:
         parts.append(r"\addlinespace[4pt]" if row is None else " & ".join(row) + END)
-    path.write_text("\n".join(parts + [r"\bottomrule",r"\end{tabular}",""]))
+    path.write_text(typeset("\n".join(parts + [r"\bottomrule",r"\end{tabular}",""])))
 
 def verify(recordings, result):
     cols=result["columns"]; by_scope=defaultdict(lambda: np.zeros(len(cols),dtype=np.int64))
@@ -88,7 +94,7 @@ def metric_rows(values, columns):
 
 
 def write_tex(path, lines):
-    path.write_text("\n".join(lines)+"\n")
+    path.write_text(typeset("\n".join(lines)+"\n"))
 
 
 def build(source, supplement):
@@ -109,15 +115,11 @@ def build(source, supplement):
              r" & \multicolumn{2}{c}{Operations enabled} & \multicolumn{3}{c}{Weak recall, $\pm0.1$ s (\%)} & \multicolumn{3}{c@{}}{All phases, $\pm0.5$ s}"+END,
              r"\cmidrule(lr){2-3}\cmidrule(lr){4-6}\cmidrule(l){7-9}",
              r"Configuration & \shortstack{E2 time\\alignment} & \shortstack{Interval peak\\selection} & P + S & P & S & \shortstack[r]{Recall\\(\%)} & \shortstack[r]{Labelled F1\\(\%)} & \shortstack[r]{Unmatched\\reports}"+END,r"\midrule"]
-    dev_rows = metric_rows(means("all", cols), cols)
-    assert len(MODELS) == len(dev_rows)
-    for model, values in zip(MODELS, dev_rows):
+    for model, values in zip(MODELS, metric_rows(means("all", cols), cols), strict=True):
         lines.append(" & ".join([*DESIGN[model], *values]) + END)
     write_tex(source/"tab_development.tex",lines+[r"\bottomrule",r"\end{tabular*}"])
     historic=list(recall_summary())
-    hist_checks = rows("historical_summary.csv")
-    assert len(historic) == len(hist_checks)
-    for row,check in zip(historic,hist_checks):
+    for row,check in zip(historic,rows("historical_summary.csv"),strict=True):
         assert (row["group"],row["tolerance_s"]) == (check["group"],float(check["tolerance_s"]))
         for k in (*HIST_MODELS,"adapted_hits","aligned_hits","dual_hits","difference_pp","low_pp","high_pp","readout_pp","readout_low_pp","readout_high_pp"):
             np.testing.assert_allclose(row[k],float(check[k]),atol=1e-10,rtol=1e-11)
@@ -128,6 +130,15 @@ def build(source, supplement):
         for ro in ("local","interval","interval_minus_local"):
             for metric,v in shared["models"][m][ro].items():
                 np.testing.assert_allclose(v,archived["models"][m][ro][metric],rtol=1e-11,atol=1e-10)
+    for comparator, metrics in shared["full_minus_comparator_under_interval"].items():
+        for metric, triple in metrics.items():
+            reference = archived["full_minus_comparator_under_interval"][comparator][metric]
+            np.testing.assert_allclose(triple, reference, rtol=1e-11, atol=1e-10)
+    combined = shared["complete_minus_adapted_local"]
+    for key, expected in (("labelled_F1", [1.89, 1.13, 2.78]), ("weak_P_R10", [0.42, -1.36, 2.12])):
+        np.testing.assert_array_equal(np.round(combined[key], 2), expected)
+    (source / "paired_summary.json").write_text(json.dumps(shared, indent=2, allow_nan=False) + "\n")
+    print("Verified paired interval-rule contrasts and the comparison with the local-maxima backbone.")
     historical_models=shared["models"]
     hd=[r"\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}l*{10}{r}@{}}",r"\toprule",
         r" & \multicolumn{8}{c}{Recall (\%) by group and tolerance (s)} & \multicolumn{2}{c@{}}{Labelled, $\pm0.5$ s}"+END,
@@ -170,7 +181,7 @@ def build(source, supplement):
     head=["Weak P+S","Weak P","Weak S","All","Labelled F1","Unmatched","Full F1"]
     table(supplement/"tab_cables.tex","@{}llrrrrrrr@{}",["Cable","Picker"]+head,cable_rows)
     controls=rows("development_means.csv")
-    cnames=(("CNN","Backbone"),("SAME_TIME","Same-time attention"),("LOCAL_DEFORMABLE_2D","Two-dimensional sampling"),("ALIGNED","Time alignment"))
+    cnames=(("CNN","Backbone"),("SAME_TIME","Same-time attention"),("LOCAL_DEFORMABLE_2D","Two-dimensional sampling"),("ALIGNED","Temporal sampling"))
     x=[[float(next(r for r in controls if r["scope"]=="ALL" and r["model"]==k)[m]) for m in wider] for k,name in cnames]
     table(supplement/"tab_controls.tex","@{}lrrrrrrr@{}",["E2 features"]+head,[[name,*vals] for (_,name),vals in zip(cnames,metric_rows(x,wider))])
     def delta_ci(r,point,low,high):
@@ -181,14 +192,16 @@ def build(source, supplement):
         return f"${r[point]:+.2f}$ (${r[low]:+.2f}$, ${r[high]:+.2f}$)"
     histrows=[[str(r["group"]),f"{r['tolerance_s']:.1f}",f"{r['references']:,}",f"{r['adapted_hits']:,}",f"{r['aligned_hits']:,}",f"{r['dual_hits']:,}",
                delta_ci(r,"difference_pp","low_pp","high_pp"),delta_ci(r,"readout_pp","readout_low_pp","readout_high_pp")] for r in historic]
-    table(supplement/"tab_history_ci.tex","@{}lrrrrrrr@{}",["Group","s","References","Adapted","Aligned","Both","Add alignment (pp)","Add peaks (pp)"],histrows)
+    table(supplement/"tab_history_ci.tex","@{}lrrrrrrr@{}",["Group","s","References","Adapted","Aligned","Final","Sampling (pp)","Interval rule (pp)"],histrows)
     fields=("weak_P_R10","labelled_F1","labelled_unmatched","full_F1")
     paired=[r"\begin{tabular}{@{}l*{8}{r}@{}}",r"\toprule",
             r" & \multicolumn{2}{c}{Weak P recall (\%)} & \multicolumn{2}{c}{Labelled F1 (\%)} & \multicolumn{2}{c}{Unmatched} & \multicolumn{2}{c@{}}{Full F1 (\%)}"+END,
             r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}",
-            "Encoder"+(" & Local & Interval"*4)+END,r"\midrule"]
+            "Model configuration"+(" & Local & Interval"*4)+END,r"\midrule"]
     for m in encoders:
-        name=LABELS[m] if m!="aligned" else "Time-aligned encoder"
+        if m == "adapted":
+            paired.append(r"\midrule")
+        name=LABELS[m]
         paired.append(" & ".join([name,*[display(m,k,r) for k in fields for r in ("local","interval")]])+END)
     write_tex(supplement/"tab_burden.tex",paired+[r"\bottomrule",r"\end{tabular}"])
     print("Verified 864 development rows, 3,192 historical fit/readout/record counts, all 64 common-readout recalls, and both F1 measures.")

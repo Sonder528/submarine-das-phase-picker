@@ -60,11 +60,18 @@ def main(output):
     output.mkdir(parents=True,exist_ok=True)
     table=[r'\begin{tabular}{@{}llrrrrr@{}}',r'\toprule',
            r'Earthquake & Cable & References & Fit 1 & Fit 2 & Fit 3 & Mean change (pp) \\',r'\midrule']
+    summary = [r'\begin{tabular}{@{}llrrr@{}}', r'\toprule',
+               r'Earthquake & Cable & Weak P references & Range of count changes & Mean recall change (pp)\\',
+               r'\midrule']
     for sid,(n,delta) in sorted((k,v.T) for k,v in w_p.items()):
         assert (n==n[0]).all() and len(cables[sid])==1
         pieces=[sid,next(iter(cables[sid])),f"{n[0]:,}",*(f"\u0024{x:+d}\u0024" for x in delta),
                 f"\u0024{100*delta.mean()/n[0]:+.2f}\u0024"]
         table.append(" & ".join(pieces)+r" \\")
+        span = f"${delta.min():+d}$ to ${delta.max():+d}$"
+        summary.append(" & ".join([*pieces[:3], span, pieces[-1]]) + r"\\")
+    summary.extend([r'\bottomrule', r'\end{tabular}'])
+    (output / 'sources_aggregated.tex').write_text("\n".join(summary) + "\n")
     table+= [r'\bottomrule',r'\end{tabular}']
     (output/"tab_sources.tex").write_text("\n".join(table)+"\n")
     for sid,v in w_p.items():

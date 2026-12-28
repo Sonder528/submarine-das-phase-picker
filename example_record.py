@@ -1,4 +1,4 @@
-"""Run the fitted picker on the measured Figure 5 weak-S waveform excerpt and save both catalogues."""
+"""Run the fitted picker on the retained validation excerpt 11710846 (a separate HDF5 demo) and save both catalogues."""
 import argparse
 import os
 from pathlib import Path
@@ -28,10 +28,10 @@ def main():
         record = Path(folder) / "example.h5"
         with np.load(ROOT / "evaluation/data/development_event.npz") as data, h5py.File(record, "w") as hdf:
             first_sample, _, first_channel, _ = map(int, data["bounds"])
-            hdf["records/figure5/record"] = data["waveform"]
+            hdf["records/validation_demo/record"] = data["waveform"]
         env = os.environ.copy()
         env.setdefault("OMP_NUM_THREADS", "2")
-        subprocess.run([sys.executable, str(ROOT / "picker/pick_record.py"), str(record), "figure5",
+        subprocess.run([sys.executable, str(ROOT / "picker/pick_record.py"), str(record), "validation_demo",
                         str(output), "--weights", str(weights), "--encoder", "aligned", "--device", "cpu"],
                        env=env, check=True)
     with np.load(output) as result:

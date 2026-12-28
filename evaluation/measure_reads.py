@@ -1,4 +1,4 @@
-"""Verify the native and resampled feature series in Fig. 2 using a fitted CPU model."""
+"""Verify the native and resampled feature series in Fig. S1 using a fitted CPU model."""
 import argparse
 import json
 from math import sqrt

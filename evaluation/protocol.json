@@ -1,0 +1,91 @@
+{
+  "training_references": {
+    "all_P": 627262,
+    "weak_P": 126516,
+    "all_S": 830999,
+    "weak_S": 158937
+  },
+  "configurations": [
+    {
+      "name": "DeepSubDAS, scratch",
+      "initialization": "Random",
+      "input": "1--20~Hz, $4096 \\times 1024$",
+      "selection": "1k/2.5k/5k, 13 cuts",
+      "inference": "Overlap + Hann",
+      "model": "deepsub_scratch",
+      "validation_method": null
+    },
+    {
+      "name": "DeepSubDAS, ImageNet",
+      "initialization": "ImageNet",
+      "input": "1--20~Hz, $4096 \\times 1024$",
+      "selection": "1k/2.5k/5k, 13 cuts",
+      "inference": "Overlap + Hann",
+      "model": "deepsub_imagenet",
+      "validation_method": null
+    },
+    {
+      "name": "PhaseNet-DAS, scratch",
+      "initialization": "Random",
+      "input": "1--20~Hz, $4096 \\times 1024$",
+      "selection": "1k/2.5k/5k, 13 cuts",
+      "inference": "Overlap + Hann",
+      "model": "scratch",
+      "validation_method": null
+    },
+    {
+      "name": "PhaseNet-DAS, released",
+      "initialization": "v1",
+      "input": "Moving norm., native",
+      "selection": "Zero-shot",
+      "inference": "Native full",
+      "model": "pretrained",
+      "validation_method": null
+    },
+    {
+      "name": "Adapted backbone",
+      "initialization": "v1",
+      "input": "Moving norm., $3072 \\times 2048$",
+      "selection": "Test 5k, use 1k",
+      "inference": "Native full",
+      "model": "adapted",
+      "validation_method": "CNN"
+    },
+    {
+      "name": "Two-layer Transformer",
+      "initialization": "v1 + TF",
+      "input": "Moving norm., $3072 \\times 2048$",
+      "selection": "Joint 5k, use 1k",
+      "inference": "Native full",
+      "model": "standard_tf",
+      "validation_method": null
+    },
+    {
+      "name": "Same-time attention",
+      "initialization": "Adapted",
+      "input": "Moving norm., $3072 \\times 2048$",
+      "selection": "Frozen + 1,500 ($3\\times 10^{-4}$)",
+      "inference": "Native full",
+      "model": "same_time",
+      "validation_method": "SAME_TIME"
+    },
+    {
+      "name": "Bounded 2D offsets",
+      "initialization": "Adapted",
+      "input": "Moving norm., $3072 \\times 2048$",
+      "selection": "Frozen + 1,500 ($3\\times 10^{-4}$)",
+      "inference": "Native full",
+      "model": "offset_2d",
+      "validation_method": "LOCAL_DEFORMABLE_2D"
+    },
+    {
+      "name": "Complete picker (aligned E2)",
+      "initialization": "Adapted",
+      "input": "Moving norm., $3072 \\times 2048$",
+      "selection": "Frozen + 1,500 ($3\\times 10^{-4}$)",
+      "inference": "Native full",
+      "model": "aligned",
+      "validation_method": "ALIGNED"
+    }
+  ]
+}
