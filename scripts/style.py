@@ -29,8 +29,6 @@ HEIGHT = {
     "3": 339.84,
     "4": 216.00,
     "5": 331.2,
-    "S1": 217.44,
-    "S2": 213.84,
 }
 
 
@@ -223,7 +221,7 @@ class Figure:
                 "svg": {"Date": None, "Title": "MLSubDAS | Figure " + self.no},
                 "png": {},
             }[suffix]
-            # Outline only the three math labels in SVG. Browser font substitution
+            # Outline math labels in the SVG version of Figure 2. Browser font substitution
             # can otherwise detach STIX accents and the radical from their letters.
             math_labels = []
             if suffix == "svg" and self.no in {"2", "2b", "2bc"}:

@@ -9,7 +9,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-RELEASE = "https://github.com/Sonder528/submarine-das-phase-picker/releases/download/v1.0.0"
+RELEASE = "https://github.com/Sonder528/submarine-das-phase-picker/releases/download/v1.2.0"
 
 
 def checksum(path):

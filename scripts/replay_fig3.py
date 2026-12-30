@@ -89,7 +89,7 @@ def load(f):
 if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('file',type=Path,help='MLSubDAS records_00.hdf5 or, with --test, records_05.hdf5')
-    ap.add_argument('--test',action='store_true',help='Replay the TERRA example in Supplement S1')
+    ap.add_argument('--test',action='store_true',help='Replay the extra TERRA example in the evaluation archive')
     ap.add_argument('--save',type=Path,help='Optional path for the full probability field (.npy)')
     args=ap.parse_args()
     torch.set_num_threads(4)

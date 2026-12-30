@@ -13,7 +13,7 @@ def paired_changes():
     rates=np.array(json.loads((DATA/'factorial_development.json').read_text())['scope']['all']['rates'])
     out=[]
     for j,(phase,key) in enumerate([('P','weak_P'),('S','weak_S'),('P+S','weak')]):
-        for a,b,rule,ix in [('CNN','ALIGNED','Local maxima',0),('CNN_EPISODE_APEX','EPISODE_APEX','Interval peaks',2)]:
+        for a,b,rule,ix in [('CNN','ALIGNED','Local peak selection',0),('CNN_EPISODE_APEX','EPISODE_APEX','Interval peak selection',2)]:
             vals=[]
             for i,fit in enumerate(fits):
                 terms=[]

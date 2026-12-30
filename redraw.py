@@ -12,8 +12,6 @@ MODULES = {
     "3": "interval",
     "4": "summary",
     "5": "fields",
-    "S1": "extra",
-    "S2": "extra",
 }
 
 
@@ -23,7 +21,7 @@ def main(numbers=None):
     for name in numbers or MODULES:
         key = str(name).upper().removeprefix("FIG")
         if key not in MODULES:
-            raise SystemExit(f"Select from 1–5, S1 and S2. Unknown figure {name!r}.")
+            raise SystemExit(f"Select from 1–5. Unknown figure {name!r}.")
         module = import_module(MODULES[key])
         from style import BASE, mpl
 

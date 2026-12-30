@@ -102,15 +102,16 @@ write(
 )
 q = load("feature_query")
 pP, pS = q["time_probabilities"][1:]
+picks_P, picks_S = map(interval_peaks, (pP, pS))
 write(
     "Fig2a_P_S",
     ["sample", "time_s", "P_probability", "S_probability", "P_pick", "S_pick"],
-    [(t, t / 100, a, b, int(t == 903), int(t == 1680)) for t, (a, b) in enumerate(zip(pP, pS))],
+    [(t, t / 100, a, b, int(t in picks_P), int(t in picks_S)) for t, (a, b) in enumerate(zip(pP, pS))],
 )
 z, geo = audit_trace()
 raw = load("five_column_example")
 write(
-    "Suppl_feature_traces",
+    "Fig2b_feature_traces",
     ["channel", "E2_column_offset", "step_from_query", "time_s", "V1"],
     [
         (
@@ -144,7 +145,7 @@ for h in range(4):
             ]
         )
 write(
-    "FigS1a_attention",
+    "Fig2b_attention",
     [
         "head",
         "channel",
@@ -173,11 +174,12 @@ write(
     ],
 )
 idx, p, peaks = s_episode()
+selected = interval_peaks(p) + idx[0]
 write(
-    "FigS2a_recorded_S",
+    "Interval_recorded_S",
     ["sample", "time_s", "S_probability", "above_threshold", "local_peak", "selected"],
     [
-        (k, k / 100, v, int(v > np.float32(0.3)), int(k in peaks), int(k == 2199))
+        (k, k / 100, v, int(v > np.float32(0.3)), int(k in peaks), int(k in selected))
         for k, v in zip(idx, p)
     ],
 )
@@ -327,7 +329,7 @@ for cable, (md, wave, ref, b, a) in load_case().items():
 write("Fig5_weak_S", fields, s7)
 q = load("feature_readout")
 write(
-    "FigS1b_response",
+    "Sec3_query_response",
     ["query_time_s", "zero_offsets", "learned_offsets"],
     zip(q["query_time_s"], q["native_context"], q["learned_context"]),
 )
@@ -340,7 +342,7 @@ for g in (10, 11):
     for k in range(10, 12 + g):
         boundary.append((g, k, raw[k], int(raw[k] > np.float32(0.30)), int(k in picks)))
 write(
-    "FigS2b_synthetic",
+    "Interval_gap_checks",
     ["inactive_samples", "sample", "probability", "above_threshold", "selected"],
     boundary,
 )

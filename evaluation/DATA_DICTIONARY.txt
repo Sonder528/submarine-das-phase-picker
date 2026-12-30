@@ -12,40 +12,40 @@ Data Dictionary and Figure Provenance
 - shared_readout_counts.csv / shared_readout_metrics.csv / shared_readout_summary.json:
   Per-record counts (114 test records x 14 fitted models x 2 readout rules =
   3,192 rows), pooled aggregates, and paired earthquake-bootstrap 95% intervals
-  for the eight encoder configurations in Main Table 1, Fig. 4, and Tables S5/S7.
-  Relative unmatched-count drops are averaged across fit-level ratios; F1 and
+  for the eight encoder configurations in Table 1 and Fig. 4.
+  Relative unmatched-count drops are averaged across fit-level ratios. F1 and
   recall rates are pooled within each fit before averaging across fits.
   shared_readout_fits.csv and shared_readout_replay.csv document checkpoint
   fingerprints, training steps, and replay receipts.
 
 - historical_record_counts.csv / historical_paired_results.json / historical_summary.csv:
-  Fixed-aligned local-maxima vs interval-peak paired evaluation on the 114 test
-  recordings (Table S4 and fixed-probability decomposition: 90,497 = 82,033
+  Fixed-encoder local versus interval peak selection paired evaluation on the 114 test
+  recordings (fixed-probability decomposition, 90,497 = 82,033
   unlabelled-channel + 8,221 labelled-channel unmatched + 243 broad matches).
 
 - development_record_counts.csv / factorial_development.json:
   Per-record counts (72 validation records x 4 factorial arms x 3 paired fits),
-  source-bootstrap contrasts, and per-earthquake unmatched-report reductions
-  for Main Tables 2 and 3, validation counts, and Tables S1, S2, and S6.
+  source-bootstrap contrasts, and per-earthquake unmatched-pick reductions
+  for Tables 2 and 3 and the per-earthquake analysis.
 
 - development_means.csv / sampling_control_counts.csv / sampling_intervals.json:
   Archived validation means, per-record weak-phase integer counts, and paired
   earthquake-bootstrap 95% intervals for the equal-capacity same-time attention
-  control and bounded 2D deformable offset control (Table S3).
+  control and bounded 2D deformable offset control.
 
-- s3_fit_counts.csv:
-  Table S3 integer counts for four configurations and three validation fits
+- sampling_fit_counts.csv:
+  Pooled integer counts for four configurations and three validation fits
   using local maxima, pooled across both cables from the archived fixed-control
   analysis. Columns follow factorial_development.json. weak_hit and weak_gt use
   the 0.1 s tolerance. tp50, gt and unmatched counts use 0.5 s. The prefix
-  column is excluded from Table S3. Use scripts/verify_s3.py to recompute
+  column is excluded from these metrics. Use scripts/check_sampling_controls.py to recompute
   recall and both F1 measures within each fit, then average over the fits.
   For the two additional controls, per-record data support weak-phase checks,
   and the archived fit totals supply the wider-tolerance counts.
 
 2. Measured Figure Data Archives (evaluation/data/)
 --------------------------------------------------------
-- interval_rule_counts.csv: Supplement Table S10. Archived validation counts
+- interval_rule_counts.csv: Archived validation counts
   for 72 recordings per fit. Each row contains weak matches and references
   at +/-0.1 s, then overall matches, references and unmatched picks on
   phase-labelled channels at +/-0.5 s. ALIGNED denotes local maxima,
@@ -74,26 +74,28 @@ Data Dictionary and Figure Provenance
   for display only. Stage heights indicate resolution schematically.
   (b) This is a computation diagram of LocalAlignmentAttention in
   picker/model.py. Only the timing branch masks the centre bias.
-  The arrows illustrate directions and do not represent measured lengths.
   Fig2_sample_times.json, trace_11707188.npz and five_column_example.npz
-  support the query example in the text, Figure S1, and the
-  archived sampling glyph in Figure 2a.
+  describe the head-1 sampling locations in panels a and b. In the inset,
+  channel numbers increase upwards. The query is at 8.80 s on channel 3805.
+  The legacy field time_shift_to_query_s measures query time minus read time.
+  The exported offset_s follows the paper and measures read time minus query time.
+  Both signs are checked in scripts/bias.py.
   (c) picker/readout.py defines the decision branches. Blue segments
   are active runs. Brackets identify response intervals without modifying
-  any probabilities. A and B are run maxima with p(B) > p(A).
-  See Figure S2a for a measured S response and S2b for boundary tests.
-- Figures 2 and S1, trace_11707188.npz. scripts/check_figure_trace.py
+  any probabilities. A and B index the run maxima, with p(B) > p(A).
+  See Interval_recorded_S.csv and Interval_gap_checks.csv in build/values/.
+- Figure 2b, trace_11707188.npz. scripts/check_figure_trace.py
   reconstructs these fields using feature_input.npz and aligned_state.pt
   for the 20.48 s training crop only. The query is E2 row 55, column 32.
   bias, shift, offsets, times, relative, dots, scores, weights are measured
   for 4 heads and 5 locations. The keys and values have 8 components each.
   kv0, kv1 and kv2 store the endpoints and interpolation result at column
-  40. kv_alpha is the interpolation fraction. Other fields give the
+  40. kv_alpha denotes the interpolation fraction (lambda in Eq. 5). Other fields give the
   weighted context, centre values, head deltas, scaled projection, gain,
   updated E2 RMS image and a short first-component time series.
 - Section 3.2. Interpolation between rows 54 and 55 gives component
   0.086 at 8.723 s. The centre shift vanishes and the centre bias stays
-  in the score. See FigS1a_attention.csv and Sec3_interpolation.csv.
+  in the score. See Fig2b_attention.csv and Sec3_interpolation.csv.
 - Figure 3. Validation, KKFLS 11707305, chunk 00 record_6, P_0,
   first aligned fit. weak_interval.npz gives native channels 7288-7300.
   (a) probability[1187:1295, 6] gives the curve on channel 7294. Samples
@@ -103,11 +105,11 @@ Data Dictionary and Figure Provenance
   Horizontal position in milliseconds is 10 times the difference between
   the picked sample and references[0, channel - 7288]. The archive also
   contains the original catalogues and the grid for contrast measurements.
-- Section 3.3 and Supplement S1. weak_gap.npz, channels 1159-1171 of the
+- Section 3.3. weak_gap.npz, channels 1159-1171 of the
   same curve. The local maxima at samples 810 and 825 in channel 1159
   precede a gap at 852-855. The active runs 789-851 and 856-857 share
   one interval. The maximum is at sample 825.
-- Supplement S1, section 5, Figure 3: weak_test.npz, test, TERRA 11743232,
+- Extra replay example for the two peak selection rules, weak_test.npz, test, TERRA 11743232,
   chunk 05 record_5, frozen aligned fit, native channels 1085-1097.
   All samples are on the native 100 Hz grid. The following fields are
   present in weak_interval.npz and weak_test.npz:
@@ -118,31 +120,21 @@ Data Dictionary and Figure Provenance
   phase (1=P, 2=S), channel, sample and score. ref_* are full reference
   arrays for each named curve. Missing labels are NaN.
   contrast: channel, signal power, background power, contrast in dB on
-  the 64 evenly spaced positions along P_0 used in Eq. (3).
+  the 64 positions selected by rank along P_0 used in Eq. (3).
   metadata: identifiers, hashes, curve strengths, tertiles and metrics.
   Each triple contains matches, unmatched picks on labelled channels,
   and all unmatched picks. The suffix denotes 10 or 50 samples.
 - weak_training_contrast.csv: training-only curve values for all 414
   recordings. An empty value indicates an ineligible curve. The first
   tertile is calculated separately for P and S by linear interpolation.
-- Earlier S example (archived only): interval_whole.npz, TERRA 11717125,
-  test, chunk 01, record_52.
-  The S section on channels 64-76 was outside the weak group. The first
-  probability column is channel 64. Samples 1387 and 1388 are inactive.
-  The runs 1321-1386 and 1389-1404 belong to one interval. The local
-  maxima are at 1361 and 1396, and the retained pick is at 1361.
-- Previous example: interval_strict.npz, validation recording 11708849 on
-  KKFLS, retains P probabilities, references and picks on channels 1884-1896.
-- Previous example: interval_observed.npz from 11707158 on KKFLS retains
-  the P trace of channel 0 and a crop of the first 49 channels for comparison.
-- Figure S1: (a) feature_query.npz, 4 heads by 5 channel offsets in E2 units
-  relative to the query, converted to seconds (0.16 s per step). (b) feature_readout.npz gives
+- Additional feature reads. feature_query.npz, 4 heads by 5 channel offsets in E2 units
+  relative to the query, converted to seconds (0.16 s per step). feature_readout.npz gives
   the first weighted component under learned and zero offsets at 19 queries.
-- Figure S2: (a) episode_example.json at samples 2179 to 2205. (b) the two
+- Interval checks. episode_example.json from the training example. The two
   gap cases from evaluation/test_readout_edges.py are synthetic float32 tests,
   evaluated with the same picker/readout.py function as the measured data.
 - Figure 4: shared_readout_counts.csv, test. For each phase and earthquake,
-  sum the hits and reference counts across both cables with interval peaks.
+  sum the hits and reference counts across both cables with interval peak selection.
   Plot aligned minus adapted recall differences in percentage points.
   Vertical offsets avoid overlap. Diamonds and whiskers give pooled changes
   and paired confidence intervals. Each circle represents one earthquake.
@@ -154,7 +146,7 @@ Data Dictionary and Figure Provenance
 - Table 3: development_record_counts.csv and factorial_development.json.
   Compute the recall difference within each fit, phase group and peak rule.
   The means are taken before rounding. See scripts/table3.py.
-- Validation counts in the main text and Supplement S1, Section 5.
+- Validation counts in Section 4.6.
   development_record_counts.csv includes the 44 validation earthquakes.
   Sum across three fits and cables. Earthquake 11733356 accounts for
   14,610 of the 29,047 removed and 27,636 of 93,538 local unmatched picks.
@@ -189,7 +181,7 @@ Data Dictionary and Figure Provenance
   deformable control (deformable_control.py), inference entry point
   (pick_record.py), destinations for downloaded states (aligned_state.pt, development/), and
   upstream PhaseNet-DAS backbone (backbone/, EQNet academic non-commercial
-  licence; see THIRD_PARTY.md).
+  licence, see THIRD_PARTY.md).
 - evaluation/arrival_metrics.py: One-to-one arrival matching and record
   accounting using strict score > cutoff matching picker/readout.py.
 - MLSubDAS dataset (Xiao et al., 2026): CC BY 4.0
@@ -199,10 +191,10 @@ Data Dictionary and Figure Provenance
 ----------------------------------
 Data and units
 recordings.csv identifies the original chunk, source, sampling, phase coverage and partition for all 600 records. All traces of an earthquake remain in one partition.
-development_record_counts.csv contains 72 records × 4 methods × 3 fits. The row keys are source, recording, cable, fit and method. Suffix 10 denotes 10 samples and 50 denotes 50 samples. weak_hit, weak_P_hit and weak_S_hit count matches in each weak population, and the corresponding _gt fields count references. tp50 and gt are the matched and reference counts for all arrivals. known_unmatched counts unmatched reports on channels labelled for that phase. all_unmatched includes every other unmatched report. prefix counts reports in the archived pre-arrival window.
-factorial_development.json supplies the recorded count arrays and point estimates, source-bootstrap contrasts and receipt digests. Human-readable arm names label the four configurations. No change was made to the archived numerical values. CNN is the adapted backbone, ALIGNED adds the E2 module, CNN_EPISODE_APEX pairs the backbone with interval peaks, and EPISODE_APEX combines both operations. Rates are pooled within fit before averaging. The relative reduction in counts is averaged across fit-level ratios.
-development_means.csv and sampling_intervals.json provide archived control means and percentile endpoints. s3_fit_counts.csv holds pooled integer counts for the four models in Table S3 across three paired fits. Run python scripts/verify_s3.py from the package root to check the corresponding means. sampling_control_counts.csv supplies weak-phase integer counts on each record, model and fit, with original scoring receipt hashes. Multiple released phase instances in one record are classified separately before their counts are added. source_effects.py combines those rows with the aligned records, repeats the original 10,000 multinomial earthquake draws (seeds 20261118 for same-time and 20261126 for two-dimensional sampling), and checks both confidence intervals. It reproduces Table S6 and source_readout_counts.csv from the factorial counts. The historical benchmark includes eight encoder configurations and 14 fitted models. shared_readout_counts.csv has 114 records for each fit and each of the two readouts (3,192 rows). F1 is pooled within a fit before averaging. shared_readout_metrics.csv gives every aggregate, while shared_readout_summary.json also contains the paired earthquake-bootstrap contrasts. shared_readout_fits.csv identifies weights by checkpoint and tensor fingerprints; step is the original training step (zero for released weights). shared_readout_replay.csv identifies the archived native catalogue, interval catalogue and scoring receipt for each recording/fit, including the previously verified time-aligned model. Strict 0.30 threshold, ten-sample bridge, original-sample apex and earliest tie were fixed on development data. Each new catalogue used the model's original preprocessing and inference geometry. The complete model contributes its already verified 114 interval catalogues. The 72 historical sources are disjoint from the development earthquakes and had been evaluated previously.
-historical_record_counts.csv, historical_fit_totals.npz, historical_summary.csv and historical_reporting.csv retain the original native-readout baselines and single aligned interval replay. historical_replay.csv and historical_paired_results.json document that aligned run. These inputs reproduce the within-fit contrasts in Table S4. The untrained initialization is an archived diagnostic.
+development_record_counts.csv contains 72 records × 4 methods × 3 fits. The row keys are source, recording, cable, fit and method. Suffix 10 denotes 10 samples and 50 denotes 50 samples. weak_hit, weak_P_hit and weak_S_hit count matches in each weak population, and the corresponding _gt fields count references. tp50 and gt are the matched and reference counts for all arrivals. known_unmatched counts unmatched picks on channels labelled for that phase. all_unmatched includes every other unmatched report. prefix counts reports in the archived pre-arrival window.
+factorial_development.json supplies the recorded count arrays and point estimates, source-bootstrap contrasts and receipt digests. Human-readable arm names label the four configurations. No change was made to the archived numerical values. CNN is the adapted backbone, ALIGNED adds the E2 module, CNN_EPISODE_APEX pairs the backbone with interval peak selection, and EPISODE_APEX combines both operations. Rates are pooled within fit before averaging. The relative reduction in counts is averaged across fit-level ratios.
+development_means.csv and sampling_intervals.json provide archived control means and percentile endpoints. sampling_fit_counts.csv holds pooled integer counts for the four validation models across three paired fits. Run python scripts/check_sampling_controls.py from the package root to check the corresponding means. sampling_control_counts.csv supplies weak-phase integer counts on each record, model and fit, with original scoring receipt hashes. Multiple released phase instances in one record are classified separately before their counts are added. source_effects.py combines those rows with the aligned records, repeats the original 10,000 multinomial earthquake draws (seeds 20261118 for same-time and 20261126 for two-dimensional sampling), and checks both confidence intervals. It reproduces source_readout_counts.csv from the factorial counts. The historical benchmark includes eight encoder configurations and 14 fitted models. shared_readout_counts.csv has 114 records for each fit and each of the two readouts (3,192 rows). F1 is pooled within a fit before averaging. shared_readout_metrics.csv gives every aggregate, while shared_readout_summary.json also contains the paired earthquake-bootstrap contrasts. shared_readout_fits.csv identifies weights by checkpoint and tensor fingerprints. The field step is the original training step (zero for released weights). shared_readout_replay.csv identifies the archived native catalogue, interval catalogue and scoring receipt for each recording/fit, including the previously verified time-aligned model. Strict 0.30 threshold, ten-sample bridge, original-sample apex and earliest tie were fixed on development data. Each new catalogue used the model's original preprocessing and inference geometry. The complete model contributes its already verified 114 interval catalogues. The 72 historical sources are disjoint from the development earthquakes and had been evaluated previously.
+historical_record_counts.csv, historical_fit_totals.npz, historical_summary.csv and historical_reporting.csv retain the original native-readout baselines and single aligned interval replay. historical_replay.csv and historical_paired_results.json document that aligned run. These inputs reproduce the original within-fit contrasts. The untrained initialization is an archived diagnostic.
 
 Data and original software
 MLSubDAS and DeepSubDAS, Xiao et al. (2026): https://doi.org/10.1093/gji/ggag061

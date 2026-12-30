@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify Main Tables 1-3, Supplement S8, and Figs 1/4/5
+"""Verify Tables 1-3, dataset splits and Figs 1/4/5
 directly from raw per-record integer counts and measured figure archives."""
 import csv
 import sys
@@ -186,7 +186,7 @@ def verify_main_table2_and_counts():
 
 
 def verify_splits_and_figures1_5():
-    """Verify Supplement Table S8 splits plus exact Fig. 1 and Fig. 5 archive stats."""
+    """Verify dataset splits plus exact Fig. 1 and Fig. 5 archive stats."""
     part_recs = defaultdict(int)
     part_eq = defaultdict(set)
     part_p = defaultdict(int)
@@ -228,10 +228,10 @@ def verify_splits_and_figures1_5():
               [.52,.35,1.20,.69],[.53,.36,1.24,.71],
               [.25,.02,3.42,1.23],[.27,.07,3.83,1.39]]
     np.testing.assert_allclose([v[2:] for v in paired_changes()],expected,atol=.005)
-    print("  [OK] Table 3 (6 x 4), Table S8 splits, Figs. 1, 4 and 5 (11732373, both cables)")
+    print("  [OK] Table 3 (6 x 4), dataset splits, Figs. 1, 4 and 5 (11732373, both cables)")
 
 def verify_interval_rules():
-    """Recalculate all candidate readouts in Supplement Table S10."""
+    """Recalculate all candidate readouts from validation counts."""
     models = defaultdict(dict)
     with (DATA / "interval_rule_counts.csv").open(newline="") as file:
         for r in csv.DictReader(file):
@@ -261,7 +261,7 @@ def verify_interval_rules():
                   round(delta[1],2), round(count), round(drop,2)]
         assert tuple(actual) == values, (rule, actual, values)
         results[rule] = actual
-    print("  [OK] Table S10: four readouts on 72 validation recordings, three paired fits")
+    print("  [OK] four readouts on 72 validation recordings, three paired fits")
     return results
 
 

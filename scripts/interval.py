@@ -79,7 +79,7 @@ def fig3():
 
     u = Figure(3)
     u.tag(4, 12, "a")
-    u.txt(277, 12, "Two peaks in one interval on channel 7294", 11.2)
+    u.txt(277, 12, "Two candidate probability peaks in one interval on channel 7294", 11.2)
     a = u.ax(47, 25, 460, 100)
     a.set(
         xlim=(11.87, 12.94),
@@ -87,15 +87,15 @@ def fig3():
         yticks=[0.2, 0.3, 0.4, 0.5, 0.6],
         xticks=[12, 12.2, 12.4, 12.6, 12.8],
         xlabel="Time (s)",
-        ylabel="P probability",
+        ylabel="P-wave probability",
     )
     a.plot(t, trace[x], color=BLACK, lw=1.12)
     # The fill visualises the threshold crossing. Only native samples are used for picking.
     a.fill_between(t, 0.3, trace[x], where=active, facecolor="#f0f0f0", interpolate=True, zorder=0)
     a.axhline(0.30, ls=DASH, color="#727272", lw=0.73)
-    a.text(11.891, 0.32, "Threshold", fontsize=9.25, c=DARK)
+    a.text(11.891, 0.324, r"$\tau=0.30$", fontsize=9.6, c=DARK)
     for ti, label, col, shift in [
-        (1224, "Local maxima only", DARK, -16),
+        (1224, "Local rule only", DARK, -16),
         (1242, "Both rules", "#006234", 10),
     ]:
         dots(a, ti / 100, trace[ti], DARK if ti == 1224 else GREEN, "o", 6.15, ti == 1224)
@@ -127,8 +127,8 @@ def fig3():
         left = 47 + 238 * i
         a = u.ax(left, 214, 222, 89)
         u.tag(4 if not i else 283, 193, "bc"[i])
-        u.txt(left + 111, 192, ["Local maxima", "Interval peaks"][i], 11.25)
-        u.txt(left + 111, 205, ["19 picks, 13 matches", "13 picks, 13 matches"][i], 9.6)
+        u.txt(left + 111, 192, ["Local peak selection", "Interval peak selection"][i], 11.25)
+        u.txt(left + 111, 205, ["13 matched, 6 unmatched", "13 matched, 0 unmatched"][i], 9.6)
         a.set(
             xlim=(-250, 250),
             xticks=np.arange(-200, 201, 100),

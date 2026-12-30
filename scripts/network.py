@@ -1,12 +1,11 @@
 """Figure 2. Backbone, a two-branch temporal sampler and the interval rule.
 
-Panel a uses the archived input and model outputs. Panels b and c are
-calculation diagrams. Arrows and interval widths therein are schematic.
-The independent recorded S example in s_episode is used by Figure S2 only.
+Panel a shows the archived training crop and its measured probabilities.
+Panel b plots the five measured read times in head 1. Panel c contrasts
+two gap lengths using a schematic pair of active runs.
 """
 
 import json
-import os
 
 import numpy as np
 from bias import audit_trace
@@ -111,7 +110,7 @@ def fields(u, xy):
     x1, x2, w, y, h = xy
     wave, probs, tt = read_example()
     limit = float(np.quantile(np.abs(wave), 0.975))
-    ext = (0, 20.48, 3292.5, 4316.5)
+    ext = (-0.005, 20.475, 3292.5, 4316.5)
     inp = u.ax(x1, y, w, h)
     inp.imshow(
         wave.T,
@@ -231,7 +230,7 @@ def four_heads(a, x, y, compact=False):
     return (13.5, 16) if compact else (13.0, 22.26)
 
 
-def architecture_horizontal(u):
+def architecture(u):
     u.tag(4, 10, "a")
     a = coord(u, 0, 193.68)
     tt = fields(u, (40, 429.5, 71, 49, 74))
@@ -305,104 +304,12 @@ def architecture_horizontal(u):
     u.txt(211, 173, "Encoder (4× down)", 9.55)
     line(a, (312, 162), (420, 162), "#6c839e", 0.66)
     u.txt(366, 173, "Decoder (4× up)", 9.55)
-    u.txt(465, 162, "Interval peaks (c)", 9.25, c=BLUE)
+    u.txt(463, 162, "Interval rule (c)", 9.25, c=BLUE)
     arrow(a, (465, 168), (465, 175), BLUE, 0.82, 5.4)
     u.txt(461.5, 184, f"P  {tt[0]:.2f} s", 8.7, c=GREEN, ha="right")
     u.txt(468.5, 184, f"S  {tt[1]:.2f} s", 8.7, c=BLUE, ha="left")
     u.txt(75.5, 165, "20.48 s", 9.05, c=DARK)
     u.txt(75.5, 178, "1,024 channels", 9.05, c=DARK)
-
-
-def architecture_u(u):
-    u.tag(4, 10, "a")
-    a = coord(u, 0, 193.68)
-    tt = fields(u, (40.4, 414, 86.5, 23.5, 82.5))
-    u.txt(270, 10, "PhaseNet-DAS", 11.15)
-    enc = [
-        (147, 46, "E1", 16, 0),
-        (174, 90, "E2", 32, 1),
-        (207, 90, "", 32, 1),
-        (243, 125, "E3", 64, 2),
-        (267.5, 153, "E4", 128, 3),
-        (292, 174.5, "E5", 256, 4),
-    ]
-    dec = [
-        (317, 153, "D4", 128, 3),
-        (342, 125, "D3", 64, 2),
-        (367, 90, "D2", 32, 1),
-        (393, 46, "D1", 16, 0),
-    ]
-    nodes = enc + dec
-    rects = []
-    for j, (x, y, k, n, d) in enumerate(nodes):
-        if j == 2:
-            rects.append(four_heads(a, x, y, compact=True))
-            u.txt(x, 114, "Four heads", 8.5, c=GREEN)
-            continue
-        r = slab(a, x, y, d, "en" if j < 6 else "de", compact=True)
-        rects.append(r)
-        u.txt(x, y - r[1] - 6.4, k, 9.15)
-        u.txt(x, y + r[1] + 6.7, str(n), 8.6, c=DARK)
-    arrow(a, (129.3, 46), (137.5, 46))
-    arrow(a, (402.8, 46), (412, 46))
-    for j in range(9):
-        x, y, *_ = nodes[j]
-        xx, yy, *_ = nodes[j + 1]
-        if j == 1:
-            arrow(a, (x + 10.2, y), (xx - 15.4, y), GREEN, 1, 5.65)
-        elif j == 2:
-            line(a, (222, 90), (229.5, 90), GREEN, 1.02)
-            dots(a, 229.5, 90, c=GREEN, s=3.35)
-            arrow(a, (229.5, 90), (232.9, 121.5), GREEN, 1.05, 6.2)
-        elif j < 5:
-            xp = x + rects[j][0] + 1.2
-            xq = xx - rects[j + 1][0] - 1.25
-            yp = y + rects[j][1] * 0.43
-            yq = yy - rects[j + 1][1] * 0.32
-            arrow(a, (xp, yp), (xq, yq), lw=0.87, size=5.7)
-        else:
-            xp = x + rects[j][0] + 1.25
-            xq = xx - rects[j + 1][0] - 1.2
-            yp = y - rects[j][1] * 0.4
-            yq = yy + rects[j + 1][1] * 0.46
-            arrow(a, (xp, yp), (xq, yq), lw=0.87, size=5.7)
-    for j, q in [(0, 9), (2, 8), (3, 7), (4, 6)]:
-        x, y, *_ = nodes[j]
-        xx = nodes[q][0]
-        arrow(
-            a,
-            (229.5 if j == 2 else x + rects[j][0] + 2.4, y),
-            (xx - rects[q][0] - 2.5, y),
-            GREEN if j == 2 else "#858e96",
-            lw=1.06 if j == 2 else 0.89,
-            size=6.2,
-        )
-    u.txt(270, 37.3, "Skip connections", 9.0, c=DARK)
-    u.txt(196, 61, "Temporal sampling (b)", 9.4, ha="left", c=GREEN)
-    line(a, (207, 67.7), (207, 72.2), GREEN, 0.75)
-    u.txt(241, 82, "E2′", 9.35, c=GREEN)
-    u.txt(164, 151, "Encoder", 10.05)
-    u.txt(164, 164, "4× down", 9.3, c=DARK)
-    u.txt(378, 151, "Decoder", 10.05)
-    u.txt(378, 164, "4× up", 9.3, c=DARK)
-    u.txt(458, 146, "Interval peaks (c)", 9.55, c=BLUE)
-    arrow(a, (458, 152), (458, 162), BLUE, 0.92, 5.6)
-    u.txt(453, 171, f"P  {tt[0]:.2f} s", 8.95, c=GREEN, ha="right")
-    u.txt(462, 171, f"S  {tt[1]:.2f} s", 8.95, c=BLUE, ha="left")
-    u.txt(458, 184, "Channel 3805", 8.75, c=DARK)
-    u.txt(84, 153, "20.48 s", 9.1, c=DARK)
-    u.txt(84, 166, "1,024 channels", 9.1, c=DARK)
-    u.txt(84, 182, "KKFLS  11707188", 8.65, c=DARK)
-
-
-def architecture(u):
-    layout = os.environ.get("FIG2_LAYOUT", "horizontal")
-    if layout == "horizontal":
-        architecture_horizontal(u)
-    elif layout == "unet":
-        architecture_u(u)
-    else:
-        raise ValueError("FIG2_LAYOUT must be horizontal or unet.")
 
 
 # Diagrams use page points, with the origin of each panel at top left.
@@ -456,20 +363,28 @@ class Drawing:
 
 
 def tracks(d, x0, x1, y, step):
-    # Five fixed fibre positions. Horizontal arrows represent earlier or
-    # later reads. They do not encode measured durations or weights.
-    xc = (x0 + x1) / 2
-    d.path((xc, y - step * 2 - 4), (xc, y + step * 2 + 4), c="#72847c", w=0.66, ls=(0, (2.3, 2.1)))
-    for i, frac in enumerate([-0.54, 0.51, 0, 0.78, 0.65]):
-        yy = y + (i - 2) * step
-        d.path((x0, yy), (x1, yy), c="#aebeb7", w=0.60)
-        if frac == 0:
-            d.dot(xc, yy, BLACK, 5, "s")
+    """Use the first head at E2 row 55, column 32. Larger channels are at top."""
+    z, data = audit_trace()
+    times = z["times"][0]
+    centre = data["query_time_s"]
+    np.testing.assert_array_equal(z["offsets"], [-8, -4, 0, 4, 8])
+    assert times[2] == centre or np.isclose(times[2], centre, atol=1e-6)
+    # Linear time axis within the box. Solid segments start at the query.
+    def coord_time(seconds):
+        return x0 + (seconds - 8.60) / 1.40 * (x1 - x0)
+    xc = coord_time(centre)
+    d.path((xc, y - step * 2 - 4), (xc, y + step * 2 + 4), c="#72847c", w=0.66,
+           ls=(0, (2.3, 2.1)))
+    for i, sec in enumerate(times):
+        yy = y + (2 - i) * step
+        d.path((x0, yy), (x1, yy), c="#b9cac3", w=0.58)
+        if i == 2:
+            d.dot(xc, yy, BLACK, 4.6, "s")
         else:
-            xp = xc + frac * (x1 - x0) / 2
-            direction = -1 if frac < 0 else 1
-            d.arrow((xc, yy), (xp - direction * 3.3, yy), c=GREEN, w=0.83, head=4.67)
-            d.dot(xp, yy, GREEN, 5)
+            xp = coord_time(sec)
+            assert x0 <= xp <= x1
+            d.path((xc, yy), (xp, yy), c=GREEN, w=0.95)
+            d.dot(xp, yy, GREEN, 4.25)
 
 
 def sampling_detail(u):
@@ -478,7 +393,7 @@ def sampling_detail(u):
     y = 198
     u.tag(4, y + 12, "b")
     d = Drawing(u, 0, y, 518.4, 190)
-    d.text(30, 12, "Centre-anchored temporal sampling", 10.8, ha="left")
+    d.text(30, 12, "Centre-anchored temporal sampling (head 1)", 10.35, ha="left")
     d.dot(299, 12, BLACK, 4.8, "s")
     d.text(307, 12, "Centre fixed at t", 9.1, ha="left")
     d.dot(393, 12, GREEN, 5)
@@ -509,11 +424,11 @@ def sampling_detail(u):
     d.label(121, 129, "Value V", 8.95)
     d.arrow((236, 91), (256, 91))
     d.text(246, 82, r"$\widetilde{K}$", 9.2)
-    d.op(292, 91, 68, 30, r"$Q\!\cdot\!\widetilde{K}\,/\sqrt{D}$" + "\n" + r"$+\,b+r$", 9.6)
+    d.op(292, 91, 68, 30, r"$Q\!\cdot\!\widetilde{K}\,/\sqrt{D}$" + "\n" + r"$+\,b+\rho$", 9.6)
     d.arrow((328, 91), (339, 91))
     d.op(364, 91, 45, 20, "Softmax")
     d.arrow((364, 103), (364, 116))
-    d.text(374, 109, "a", 9.65, fontstyle="italic")
+    d.text(374, 109, r"$a$", 9.8)
     d.arrow((236, 127), (327, 127))
     d.label(269, 127, r"$\widetilde{V}$", 9.45)
     d.op(364, 127, 69, 17, "Weighted sum", 8.6)
@@ -525,16 +440,18 @@ def sampling_detail(u):
     d.arrow((303, 127), (303, 151), (415, 151), (415, 135), w=0.78)
     d.label(357, 151, "Centre V", 8.95)
     d.arrow((423, 127), (438, 127))
-    d.text(432, 117, "Δv", 9.4, c=GREEN)
+    d.text(432, 117, "ΔV", 9.4, c=GREEN)
     d.text(475, 57, "Other heads", 9.2)
     for k in range(3):
         x = 475 + (k - 1) * 22.5
         d.a.add_patch(Rectangle((x - 9.0, 70), 18, 25, fc="#e1f3e9", ec=GREEN, lw=0.7))
-        d.text(x, 82.5, "Δv", 9.2, c=GREEN)
+        d.text(x, 82.5, "ΔV", 9.2, c=GREEN)
         d.arrow((x, 97), (x, 116.5), c=GREEN, w=0.79)
     d.op(475, 127, 70, 17, "Concatenate", 8.85, PAPER, INK)
     d.arrow((475, 137), (475, 143))
-    d.op(475, 153, 70, 17, "1×1 projection", 8.55, PAPER, INK)
+    d.op(475, 153, 70, 17, "", 8.8, PAPER, INK)
+    d.text(467, 153, "1×1 proj.", 8.75)
+    d.text(496.5, 153, r"$W_O$", 9.25)
     d.arrow((475, 162.5), (475, 172), c=GREEN)
     d.text(491, 168, "× γ", 9.2, GREEN)
     d.dot(32, 129)
@@ -558,15 +475,17 @@ def interval_detail(u):
     d.path((380, 9), (380, 15), (397, 15), (397, 9), c=BLUE, w=0.85)
     d.text(403, 12, "Picking interval", 9.1, ha="left")
     d.text(33, 68, "Phase\nprobability", 9.1, linespacing=1.12)
-    d.text(33, 88, "p(t)", 10, BLUE)
+    d.text(33, 88, r"$p(n)$", 10, BLUE)
     d.arrow((62, 76), (75, 76))
     d.op(105, 76, 56, 33, "Threshold\np > τ", 9, ICE, BLUE)
+    d.text(105, 102, r"$\tau=0.30$", 9.3, c=BLUE)
     d.arrow((135, 76), (143, 76))
     d.op(182, 76, 74, 33, "Count inactive\nsamples g", 9)
+    d.text(182, 102, "G = 10 samples", 9.0, c=BLUE)
     d.path((221, 76), (230, 76))
     d.dot(230, 76)
-    d.text(354, 31, "p(B) > p(A)", 9.15, c=DARK)
-    d.text(463, 31, "Maximum per interval", 9.05, c=DARK)
+    d.text(354, 31, r"$p(B)>p(A)$", 9.15, c=DARK)
+    d.text(463, 31, "Time of maximum p", 9.05, c=DARK)
     for j, (row, rule, lab, txt) in enumerate(
         [(56, "g ≤ G", "Merge runs", "Pick B"), (106, "g > G", "Keep separate", "Pick A and B")]
     ):
